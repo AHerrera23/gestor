@@ -19,8 +19,30 @@
     </header>
     <main>
         <section class="selector_año">
-            
+            <label for="mes">
+                <h2>mes</h2>
+            </label>
+            <input type="month" id="mes" value="">
+        </section>
+        <section class="container-vecinos">
+            <button id="agregar-vecinos" class="btn">Agregar vecino +</button>
+        </section>
+        <section class="lista" id="lista-vecinos">
+
         </section>
     </main>
+    <div class="modal-overlay" id="modal">
+        <div class="modal">
+            <h3>Agrega al nuevo vecino</h3>
+            <label for="nombreVecino"></label>
+            <input type="text" id="nombreVecino" value=" ">
+        
+            <div class="botonera-modal">
+                <button class="btn" id="btn-cancelar">Cancelar</button>
+                <button class="btn" id="btn-aceptar">Aceptar</button>
+            </div>
+        </div>
+    </div>
+    <script src="main.js"></script>
 </body>
 </html>
