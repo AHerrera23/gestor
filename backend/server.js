@@ -88,7 +88,7 @@ app.get('/vecinos/resumen/:mes', (req, res) =>{
 
 // logica par archivos json-dirname carpeta raiz-path.join une rutas
 const rutaVecino  = path.join(__dirname, 'data' , 'vecinos.json')
-const rutaGasto = path.join (__dirname, 'data', 'gasto.json')
+const rutaGasto = path.join (__dirname, 'data', 'gastos.json')
 
 const leerVecino = () =>{
   // validacion de seguridad por si falla algo impredecible
@@ -119,8 +119,58 @@ const guardarVecino = ()=>{
     console.error('error al guardar vecino en servidor:', error)
   }
 }
+// logica de gastos
+// creo de nuevo el objeto que tenia en main pero dentro del server
+app.post('/gastos/' , (req, res) => {
+  const gasto = {
+    id: Date.now(),
+    descripcion: req.body.descripcion,
+    mes: req.body.mes,
+    monto: req.body.monto
+  }
+  gastos.push(gasto)
 
-let vecinos = leerVecino();
+  guardarGasto()
+
+  res.json(gasto);
+})
+app.get('/gastos/:mes', (req, res) =>{
+  // genera un pedido de la url del mes
+  const mes = req.params.mes
+  console.log('GET/gastos/mes: - mes solicitado:' , mes)
+  const gastosMes = gastos.filter(gasto=>gasto.mes===mes)
+  res.json(gastosMes)
+})
+const leerGasto = () =>{
+  // validacion de seguridad por si falla algo impredecible
+  try{
+    // verificacion de archivo
+    if(fs.existsSync(rutaGasto)){
+      // lectura del archivo
+      const data = fs.readFileSync(rutaGasto, 'utf-8')
+      // se pasa de json a obj
+      return JSON.parse(data);
+    }
+    // si no existe se devuelve un arreglo vacio
+    return []
+  } catch (error){
+    console.log('error al leer gasto:', error)
+    return []
+  }
+}
+const guardarGasto = () =>{
+  // guardamos el gasto en el server 
+  try{
+    // paso los datos a JSON
+    const data = JSON.stringify(gastos,null,2)
+    fs.writeFileSync(rutaGasto,data,("utf-8"))
+    console.log('gasto guardado en data base')
+  }catch(error){
+    console.error('error al guardar gasto en servidor:', error)
+  }
+}
+let gastos = leerGasto()
+let vecinos = leerVecino()
 console.log(`servido iniciado con ${vecinos.length} vecinos en memoria`)
 // se inicia el servidor escuchando el puerto
 app.listen(PORT, () => {

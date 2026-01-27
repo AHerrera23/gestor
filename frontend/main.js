@@ -18,6 +18,11 @@ let nombre = document.getElementById('nombreVecino')
 // lista de vecinos
 let vecinos = []
 let lista = document.getElementById('lista-vecinos')
+// lsita de gastos
+let gastos=[]
+let listaGastos = document.getElementById('lista-gastos')
+let descripcion = document.getElementById('descripcion-gasto')
+let montoGasto = document.getElementById('valor-gasto')
 // variable de local storage
 const vecinosGuardados = localStorage.getItem('vecinos')
 // logica local del server
@@ -32,6 +37,7 @@ indicadorMes.addEventListener ('change', () =>{
     console.log(indicadorMes.value)
     listaVecinos()
     total()
+    cargarGastos()
 })
 // seteo de mes actual
 indicadorMes.value = mesActual
@@ -78,6 +84,28 @@ btnGastoCerrar.addEventListener('click', ()=>{
 btnGastoConfirmar.addEventListener('click', ()=>{
     modalGastos.classList.remove('activo')
     console.log('gasto confirmado')
+    const mes = indicadorMes.value
+    alert('gasto agregado agregado' + descripcion.value)
+    fetch('http://localhost:3000/gastos',{
+        method: 'POST',
+        headers: {
+            'Content-Type' : 'application/json'
+        },
+        body: JSON.stringify({
+            descripcion: descripcion.value,
+            monto:Number(montoGasto.value),
+            mes: mes
+        })
+    })
+    .then(res=>res.json())
+    .then(data =>{
+        console.log('gastos creados en el server' , data)
+        gastos.push(data)
+        cargarGastos()
+    })
+    .catch(error =>{
+        console.log('error al cargar gasto', error)
+    })
 })
 
 vecinos.forEach(vecino => {
@@ -181,7 +209,38 @@ let total = () =>{
     })
 }
 // LOGICA DE GASTOS
-
+const cargarGastos = () =>{
+    const mes = indicadorMes.value
+    fetch(`http://localhost:3000/gastos/${mes}`)
+    .then(res => res.json())
+    .then(data=>{
+        console.log('Gastos recibidos:', data)
+        console.log('Tipo de data:', typeof data)  
+        console.log('¿Es array?:', Array.isArray(data))
+        console.log('gastos recibidos', data)
+        gastos = data
+        listaDeGastos()
+    })
+    .catch(error=>{
+        console.log('no se pudo cargar gastos', error)
+    })
+}
+const listaDeGastos =() => {
+    listaGastos.innerHTML= ''
+    // crea un div y agrega una clase por cada vecino del array
+    gastos.forEach(gasto=>{
+        const div = document.createElement('div')
+        div.classList.add('gasto')
+        // se agrega los elementos al div
+        div.innerHTML = `
+        <p>${gasto.descripcion}</p>
+        <span class="cifra">${gasto.monto.toLocaleString('es-AR')}</span>
+        `
+        // se agrega el div al DOM
+        listaGastos.appendChild(div)
+    })
+}
 listaVecinos()
+cargarGastos()
 
 

@@ -1,10 +1,20 @@
 [
   {
-    "id": 1769538597843,
+    "id": 1769555605947,
     "nombre": "Andrea Peña",
     "meses": {
       "2026-01": {
-        "monto": 15000,
+        "monto": 10000,
+        "pago": true
+      }
+    }
+  },
+  {
+    "id": 1769555626576,
+    "nombre": "Abel Herrera",
+    "meses": {
+      "2026-01": {
+        "monto": 50000,
         "pago": true
       }
     }
