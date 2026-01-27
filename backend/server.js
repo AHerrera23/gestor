@@ -1,0 +1,128 @@
+// llamo a express para crear la DB
+const express = require("express");
+//llamamos a cors
+const cors = require("cors");
+// llamamos a fs-modulo para manejar archivos
+const fs = require("fs")
+//lamamos a path-modulo para manejar rutas de archivos 
+const path = require("path");
+const { json } = require("stream/consumers");
+
+// incializo express
+const app = express();
+// incializamos cors
+app.use(cors());
+// le indico que la informacion que va a recibir en JSON
+app.use(express.json());
+// indicamos un puerto
+const PORT = 3000;
+// respuesta del servidor a entrada
+app.get("/", (req, res) => {
+  res.send("hola mundo");
+});
+
+// logica de vecinos
+// incializamos la puerta de entrada
+app.get("/vecinos", (req, res) => {
+  console.log("pidieron a los vecinos");
+  res.json(vecinos);
+});
+app.post("/vecinos", (req, res) => {
+  // creo de nuevo el objeto que tenia en main pero dentro del server
+  const vecino = {
+    id: Date.now(),
+    nombre: req.body.nombre,
+    meses: {},
+  };
+  // lo agrego al arreglo
+  vecinos.push(vecino);
+
+  guardarVecino()
+  // se da como respuesta en un json
+  res.json(vecino);
+});
+
+// actualizacion de valores
+app.put("/vecinos/:id", (req, res) => {
+  // guarda el pedido de url (id de los vecinos)
+  const vecinosID = Number(req.params.id);
+  // busca al vecino
+  const vecino = vecinos.find((v) => v.id === vecinosID);
+  // validacion tecnica de vecinos
+  if (!vecino) {
+    return res.status(404).json({ error: "vecino no encontrado" });
+  }
+    // extre los datos del front
+  const{mes,pago,monto}=req.body
+  // si meses no existe se crea
+  if(!vecino.meses){
+    vecino.meses={}
+  }
+  // se guardan los valores en el objeto
+  vecino.meses[mes] = {
+    monto: Number(monto),
+    pago: pago
+  }
+  guardarVecino()
+  // se envian al front con un mensaje
+  console.log('vecino fue actualizado' + vecino)
+  res.json(vecino)
+});
+
+// monto toal de vecinos 
+app.get('/vecinos/resumen/:mes', (req, res) =>{
+  // genera un pedido de la url del mes
+  const mes = req.params.mes
+  let totalRecaudado = 0
+  vecinos.forEach(vecino =>{
+    // cerificamos con cada vuelta que vecinos tenga datos y lo iguala a la variable
+    if(vecino.meses && vecino.meses[mes]){
+      totalRecaudado += vecino.meses[mes].monto
+    }
+  })
+  res.json({
+    mes:mes,
+    total: totalRecaudado
+  })
+})
+
+// logica par archivos json-dirname carpeta raiz-path.join une rutas
+const rutaVecino  = path.join(__dirname, 'data' , 'vecinos.json')
+const rutaGasto = path.join (__dirname, 'data', 'gasto.json')
+
+const leerVecino = () =>{
+  // validacion de seguridad por si falla algo impredecible
+  try{
+    // verificacion de archivo
+    if(fs.existsSync(rutaVecino)){
+      // lectura del archivo
+      const data = fs.readFileSync(rutaVecino, 'utf-8')
+      // se pasa de json a obj
+      return JSON.parse(data);
+    }
+    // si no existe se devuelve un arreglo vacio
+    return []
+  } catch (error){
+    console.log('error al leer vecinos:', error)
+    return []
+  }
+}
+const guardarVecino = ()=>{
+  // Esta funcion guarda al vecino en el servidor
+  try{
+    // guarda los datos en json con un formato legible 
+    const data = JSON.stringify(vecinos,null,2)
+    //escribe el archivo 
+    fs.writeFileSync(rutaVecino, data, 'utf-8')
+    console.log('vecino guardado en data base')
+  }catch(error){
+    console.error('error al guardar vecino en servidor:', error)
+  }
+}
+
+let vecinos = leerVecino();
+console.log(`servido iniciado con ${vecinos.length} vecinos en memoria`)
+// se inicia el servidor escuchando el puerto
+app.listen(PORT, () => {
+  console.log(`Servidor corriendo en http://localhost:${PORT}`);
+});

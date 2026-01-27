@@ -1,0 +1,187 @@
+console.log('hi there')
+// variables mes
+let indicadorMes = document.getElementById("mes")
+// variables mes actual
+let hoy = new Date()
+let mesActual = hoy.toISOString().slice(0,7)
+// variables boton
+let btn = document.getElementById('agregar-vecinos')
+let btnGastos = document.getElementById('agregar-gastos')
+// variables de modal
+let btnCerrar = document.getElementById('btn-cancelar')
+let btnConfirmar = document.getElementById('btn-aceptar')
+let modal = document.getElementById('modal')
+let modalGastos = document.getElementById('modal-gastos')
+let btnGastoCerrar=document.getElementById('btn-cancelar-gasto')
+let btnGastoConfirmar=document.getElementById('btn-aceptar-gasto')
+let nombre = document.getElementById('nombreVecino')
+// lista de vecinos
+let vecinos = []
+let lista = document.getElementById('lista-vecinos')
+// variable de local storage
+const vecinosGuardados = localStorage.getItem('vecinos')
+// logica local del server
+fetch('http://localhost:3000/vecinos')
+    .then(res => res.json())
+    .then(data =>{
+        vecinos = data
+        listaVecinos()
+    })
+// logica del mes 
+indicadorMes.addEventListener ('change', () =>{
+    console.log(indicadorMes.value)
+    listaVecinos()
+    total()
+})
+// seteo de mes actual
+indicadorMes.value = mesActual
+// guardado de local storage
+localStorage.setItem('gastos-01-2026', 'hola mundo')
+// logica del boton 
+btn.addEventListener ('click' ,()=>{
+    modal.classList.add('activo')
+    console.log('boton funciona')
+})
+// logica del modal y agregar vecino
+btnCerrar.addEventListener('click', () =>{
+    modal.classList.remove('activo')
+})
+// hay que ajustar aca para que el value no pase vacio
+btnConfirmar.addEventListener('click', () =>{
+    modal.classList.remove('activo')
+    alert('Vecino agregado' + nombre.value)
+    fetch('http://localhost:3000/vecinos',{
+        method: 'POST',
+        headers: {
+            'Content-Type' : 'application/json'
+        },
+        body: JSON.stringify({
+            nombre: nombre.value
+        })
+    })
+    .then(res=>res.json())
+    .then(data =>{
+        console.log('vecinos creados en el server' , data)
+        vecinos.push(data)
+        listaVecinos()
+    })
+    
+})
+// logica de boton gastos
+btnGastos.addEventListener ('click', ()=>{
+    console.log('boton de gastos funciona')
+    modalGastos.classList.add('activo')
+})
+btnGastoCerrar.addEventListener('click', ()=>{
+    modalGastos.classList.remove('activo')
+})
+btnGastoConfirmar.addEventListener('click', ()=>{
+    modalGastos.classList.remove('activo')
+    console.log('gasto confirmado')
+})
+
+vecinos.forEach(vecino => {
+    console.log(vecino)
+});
+// render de lista para vecinos
+function listaVecinos(){
+    lista.innerHTML= ''
+    // crea un div y agrega una clase por cada vecino del array
+    vecinos.forEach(vecino=>{
+        const div = document.createElement('div')
+        div.classList.add('vecino')
+        // se agrega los elementos al div
+        div.innerHTML = `
+        <span class="nombre">${vecino.nombre}</span>
+        <input type = "number" placeholder = "Monto del mes" class="monto">
+        <input type = "checkbox" class="check">
+        `
+        let confirmacionDePago = div.querySelector('.check')
+        let confirmacionDeMonto = div.querySelector('.monto')
+
+        const mesSeleccionado = indicadorMes.value
+        confirmacionDePago.checked=vecino.meses?.[mesSeleccionado]?.pago || false 
+        confirmacionDeMonto.value=vecino.meses?.[mesSeleccionado]?.monto || ''
+        confirmacionDeMonto.addEventListener('change', (e)=>{
+            actualizarVecinoServer(vecino.id,e.target.value,confirmacionDePago.checked)
+        })
+        confirmacionDePago.addEventListener('change', (e)=>{
+            actualizarVecinoServer(vecino.id,confirmacionDeMonto.value,e.target.checked)
+        })
+        // se agrega el div al DOM
+        lista.appendChild(div)
+        total()
+    })
+}
+// render de pagos y montos 
+let actualizarVecino = (vecinoID, monto, pago)=>{
+    console.log('1. Parámetros recibidos:', {vecinoID, monto, pago})
+    const vecino = vecinos.find(v=>v.id===vecinoID)    
+    console.log('2. Vecino encontrado:', vecino)
+    if(!vecino) return
+    const mes = indicadorMes.value
+    console.log('3. Mes seleccionado:', mes)
+    if(!vecino.meses){
+        console.log('4. Se creó vecino.meses')
+        vecino.meses={}
+    }
+
+    vecino.meses[mes] = {
+        monto: Number(monto),
+        pago: pago
+    }
+    console.log('5. Datos guardados en vecino.meses:', vecino.meses)
+    console.log('6. Array completo de vecinos:', vecinos)
+    localStorage.setItem('vecinos',JSON.stringify(vecinos))
+    console.log('7. Guardado en localStorage')
+}
+let actualizarVecinoServer = (vecinoID, monto, pago) => {
+    // se guarda el valor del mes en una variable
+    const mes = indicadorMes.value
+    fetch(`http://localhost:3000/vecinos/${vecinoID}`, {
+        method:'PUT',
+        headers:{
+            'content-type': 'application/json'
+        }, 
+        body: JSON.stringify({
+            mes: mes,
+            pago: pago,
+            monto: monto
+        })
+    })
+    .then(res => res.json())
+    .then(data=> {
+        console.log('vecino actualizado en el servidor' , data)
+        const vecino = vecinos.find(v => v.id === vecinoID)
+        if(vecino){
+            vecino.meses = data.meses
+            total()
+        }
+    })
+    .catch(error=>{
+        console.log('error al actualizar vecino', error)
+        alert('error al guardar cambios')
+    })
+}
+// logica para devolver el total
+let total = () =>{
+    const mes = indicadorMes.value
+    fetch(`http://localhost:3000/vecinos/resumen/${mes}`)
+    .then(res => res.json())
+    .then(data=>{
+        console.log('resumen recibido', data)
+
+        const elementoTotal = document.getElementById('total')
+
+        elementoTotal.textContent = '$' + data.total.toLocaleString('es-AR')
+    })
+
+    .catch(error=>{
+        console.log('error al devolver el total' , error)
+    })
+}
+// LOGICA DE GASTOS
+
+listaVecinos()
+
+

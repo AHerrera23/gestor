@@ -1,0 +1,96 @@
+html {
+    scroll-behavior: smooth;
+}
+html,
+body {
+    padding: 0;
+    margin: 0;
+    font-size: 16px;
+    color: black;
+    font-family: "Roboto Mono", monospace;
+    font-optical-sizing: auto;
+    font-style: normal;
+}
+h1,
+h2,
+h3,
+h4,
+h5,
+p {
+    margin: 0;
+    padding: 0;
+}
+header{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 20dvh;
+}
+section{
+    padding: 16px;
+}
+.selector_año{
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    align-items: center;
+}
+.container-vecinos{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+/* lista de vecinos */
+.lista{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+/* total de recaudacion */
+.contenedor-total{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+/* lista de gastos */
+.container-gastos{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+.total{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    background-color: rgb(61, 61, 61);
+    padding: 16px;
+    border-radius: 30px;
+}
+/* pop up */
+.modal-overlay{
+    background-color: rgba(0, 0, 0, 0.397);
+    position: fixed;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 0.5rem;
+    inset: 0;
+    z-index: 1000;
+}
+.modal-overlay.activo{
+    display: flex;
+}
+.modal{
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    background-color: azure;
+    padding: 24px;
+    min-width: 300px;
+    border-radius: 8px;
+}
+
