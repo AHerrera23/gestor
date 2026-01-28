@@ -4,7 +4,7 @@
     "nombre": "Andrea Peña",
     "meses": {
       "2026-01": {
-        "monto": 10000,
+        "monto": 0,
         "pago": true
       }
     }
@@ -14,7 +14,17 @@
     "nombre": "Abel Herrera",
     "meses": {
       "2026-01": {
-        "monto": 50000,
+        "monto": 0,
+        "pago": true
+      }
+    }
+  },
+  {
+    "id": 1769625170117,
+    "nombre": "Abel Herrera",
+    "meses": {
+      "2026-01": {
+        "monto": 0,
         "pago": true
       }
     }

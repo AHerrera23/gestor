@@ -7,6 +7,7 @@ const fs = require("fs")
 //lamamos a path-modulo para manejar rutas de archivos 
 const path = require("path");
 const { json } = require("stream/consumers");
+const { error } = require("console");
 
 // incializo express
 const app = express();
@@ -28,6 +29,12 @@ app.get("/vecinos", (req, res) => {
   res.json(vecinos);
 });
 app.post("/vecinos", (req, res) => {
+  // validaciones de seguridad
+  if(!req.body.nombre || !req.body.nombre,trim()){
+    return res.status(400).json({
+      error: "el nombre es obligatorio"
+    })
+  }
   // creo de nuevo el objeto que tenia en main pero dentro del server
   const vecino = {
     id: Date.now(),
@@ -122,6 +129,17 @@ const guardarVecino = ()=>{
 // logica de gastos
 // creo de nuevo el objeto que tenia en main pero dentro del server
 app.post('/gastos/' , (req, res) => {
+  // validaciones de seguridad
+  if(!req.body.descripcion || !req.body.descripcion,trim()){
+    return res.status(400).json({
+      error: "la descripcion es obligatoria"
+    })
+  }
+  if(!req.body.monto || !req.body.monto,trim()){
+    return res.status(400).json({
+      error: "el monto es obligatorio"
+    })
+  }
   const gasto = {
     id: Date.now(),
     descripcion: req.body.descripcion,

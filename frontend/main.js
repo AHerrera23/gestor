@@ -31,6 +31,7 @@ fetch('http://localhost:3000/vecinos')
     .then(data =>{
         vecinos = data
         listaVecinos()
+        total()
     })
 // logica del mes 
 indicadorMes.addEventListener ('change', () =>{
@@ -54,8 +55,12 @@ btnCerrar.addEventListener('click', () =>{
 })
 // hay que ajustar aca para que el value no pase vacio
 btnConfirmar.addEventListener('click', () =>{
+    if(!nombre.value.trim()){
+        alert('por favor, ingresa el nombre del vecino')
+        return
+    }
     modal.classList.remove('activo')
-    alert('Vecino agregado' + nombre.value)
+    alert('Vecino agregado: ' + nombre.value)
     fetch('http://localhost:3000/vecinos',{
         method: 'POST',
         headers: {
@@ -70,8 +75,12 @@ btnConfirmar.addEventListener('click', () =>{
         console.log('vecinos creados en el server' , data)
         vecinos.push(data)
         listaVecinos()
+        total()
+        nombre.value = ''
     })
-    
+    .catch(error =>{
+        console.log('no se pudo guardar vecino', error)
+    })
 })
 // logica de boton gastos
 btnGastos.addEventListener ('click', ()=>{
@@ -82,10 +91,18 @@ btnGastoCerrar.addEventListener('click', ()=>{
     modalGastos.classList.remove('activo')
 })
 btnGastoConfirmar.addEventListener('click', ()=>{
+    if(!descripcion.value.trim()){
+        alert('por favor, ingresa una descripcion')
+        return
+    }
+    if(!montoGasto.value.trim()){
+        alert('por favor, ingresa el monto')
+        return
+    }
     modalGastos.classList.remove('activo')
     console.log('gasto confirmado')
     const mes = indicadorMes.value
-    alert('gasto agregado agregado' + descripcion.value)
+    alert('gasto agregado agregado: ' + descripcion.value)
     fetch('http://localhost:3000/gastos',{
         method: 'POST',
         headers: {
@@ -102,6 +119,9 @@ btnGastoConfirmar.addEventListener('click', ()=>{
         console.log('gastos creados en el server' , data)
         gastos.push(data)
         cargarGastos()
+        // limpieza de inputs
+        descripcion.value = ''
+        montoGasto= ''
     })
     .catch(error =>{
         console.log('error al cargar gasto', error)
@@ -114,6 +134,11 @@ vecinos.forEach(vecino => {
 // render de lista para vecinos
 function listaVecinos(){
     lista.innerHTML= ''
+    // validacion de arreglo
+    if(lista.length===0){
+        lista.innerHTML='<p>No hay vecinos guardados</p>'
+    }
+
     // crea un div y agrega una clase por cada vecino del array
     vecinos.forEach(vecino=>{
         const div = document.createElement('div')
@@ -121,8 +146,8 @@ function listaVecinos(){
         // se agrega los elementos al div
         div.innerHTML = `
         <span class="nombre">${vecino.nombre}</span>
-        <input type = "number" placeholder = "Monto del mes" class="monto">
-        <input type = "checkbox" class="check">
+        <input type = "number" placeholder = "Monto del mes" class="monto" required>
+        <input type = "checkbox" class="check" required>
         `
         let confirmacionDePago = div.querySelector('.check')
         let confirmacionDeMonto = div.querySelector('.monto')
@@ -138,7 +163,6 @@ function listaVecinos(){
         })
         // se agrega el div al DOM
         lista.appendChild(div)
-        total()
     })
 }
 // render de pagos y montos 
@@ -227,6 +251,10 @@ const cargarGastos = () =>{
 }
 const listaDeGastos =() => {
     listaGastos.innerHTML= ''
+    // validacion de arreglo
+    if(gastos.length===0){
+        listaGastos.innerHTML='<p>No hay gastos guardados</p>'
+    }
     // crea un div y agrega una clase por cada vecino del array
     gastos.forEach(gasto=>{
         const div = document.createElement('div')

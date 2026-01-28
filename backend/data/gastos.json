@@ -10,5 +10,17 @@
     "descripcion": "Hoy se arreglo la calle bla bla bla",
     "mes": "2026-01",
     "monto": 100000
+  },
+  {
+    "id": 1769624651973,
+    "descripcion": "Arreglo del porton",
+    "mes": "2026-01",
+    "monto": 20000
+  },
+  {
+    "id": 1769624997885,
+    "descripcion": "gasto",
+    "mes": "2026-01",
+    "monto": 15000
   }
 ]
