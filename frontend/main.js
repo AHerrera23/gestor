@@ -39,6 +39,8 @@ indicadorMes.addEventListener ('change', () =>{
     console.log(indicadorMes.value)
     listaVecinos()
     total()
+    totalGasto()
+    totalFinal()
     cargarGastos()
 })
 // seteo de mes actual
@@ -120,7 +122,7 @@ btnGastoConfirmar.addEventListener('click', ()=>{
         console.log('gastos creados en el server' , data)
         gastos.push(data)
         cargarGastos()
-        totalGasto()
+        totalFinal()
         // limpieza de inputs
         descripcion.value = ''
         montoGasto= ''
@@ -252,6 +254,27 @@ let totalGasto = () =>{
         console.log('error al devolver el total' , error)
     })
 }
+// logica de total final 
+let totalFinal = () =>{
+    const mes = indicadorMes.value
+    let totalRecaudado=0
+
+    // analizo el total de los vecinos
+    vecinos.forEach(vecino =>{
+        const monto = vecino.meses?.[mes]?.monto || 0
+        totalRecaudado += monto
+    })
+    // analizo el total de gastos
+    let totalGastado = 0
+    gastos.forEach(gasto =>{
+        totalGastado += gasto.monto
+    })
+    // calcula el saldo final
+    const saldo = totalRecaudado-totalGastado   
+    // lo ejecuta en el dom
+    const elementoSaldo = document.getElementById('total-final')
+    elementoSaldo.textContent = '$' + saldo.toLocaleString('es-AR')
+}
 // LOGICA DE GASTOS
 const cargarGastos = () =>{
     const mes = indicadorMes.value
@@ -264,6 +287,7 @@ const cargarGastos = () =>{
         console.log('gastos recibidos', data)
         gastos = data
         listaDeGastos()
+        totalFinal()
     })
     .catch(error=>{
         console.log('no se pudo cargar gastos', error)
@@ -292,5 +316,6 @@ const listaDeGastos =() => {
 }
 listaVecinos()
 cargarGastos()
+totalFinal()
 
 

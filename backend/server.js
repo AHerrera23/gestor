@@ -30,7 +30,7 @@ app.get("/vecinos", (req, res) => {
 });
 app.post("/vecinos", (req, res) => {
   // validaciones de seguridad
-  if(!req.body.nombre || !req.body.nombre,trim()){
+  if(!req.body.nombre || !req.body.nombre.trim()){
     return res.status(400).json({
       error: "el nombre es obligatorio"
     })
@@ -129,12 +129,12 @@ const guardarVecino = ()=>{
 // creo de nuevo el objeto que tenia en main pero dentro del server
 app.post('/gastos/' , (req, res) => {
   // validaciones de seguridad
-  if(!req.body.descripcion || !req.body.descripcion,trim()){
+  if(!req.body.descripcion || !req.body.descripcion.trim()){
     return res.status(400).json({
       error: "la descripcion es obligatoria"
     })
   }
-  if(!req.body.monto || !req.body.monto,trim()){
+  if(!req.body.monto || isNaN(req.body.monto)){
     return res.status(400).json({
       error: "el monto es obligatorio"
     })

@@ -22,5 +22,11 @@
     "descripcion": "gasto",
     "mes": "2026-01",
     "monto": 15000
+  },
+  {
+    "id": 1769715071834,
+    "descripcion": "gasto",
+    "mes": "2026-01",
+    "monto": 90
   }
 ]

@@ -14,7 +14,7 @@
     "nombre": "Abel Herrera",
     "meses": {
       "2026-01": {
-        "monto": 0,
+        "monto": 80000,
         "pago": true
       }
     }
@@ -24,7 +24,7 @@
     "nombre": "Abel Herrera",
     "meses": {
       "2026-01": {
-        "monto": 0,
+        "monto": 100000,
         "pago": true
       }
     }
