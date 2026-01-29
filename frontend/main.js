@@ -32,6 +32,7 @@ fetch('http://localhost:3000/vecinos')
         vecinos = data
         listaVecinos()
         total()
+        totalGasto()
     })
 // logica del mes 
 indicadorMes.addEventListener ('change', () =>{
@@ -119,6 +120,7 @@ btnGastoConfirmar.addEventListener('click', ()=>{
         console.log('gastos creados en el server' , data)
         gastos.push(data)
         cargarGastos()
+        totalGasto()
         // limpieza de inputs
         descripcion.value = ''
         montoGasto= ''
@@ -224,6 +226,24 @@ let total = () =>{
         console.log('resumen recibido', data)
 
         const elementoTotal = document.getElementById('total')
+
+        elementoTotal.textContent = '$' + data.total.toLocaleString('es-AR')
+    })
+
+    .catch(error=>{
+        console.log('error al devolver el total' , error)
+    })
+}
+
+// logica para devolver el total
+let totalGasto = () =>{
+    const mes = indicadorMes.value
+    fetch(`http://localhost:3000/gastos/resumen/${mes}`)
+    .then(res => res.json())
+    .then(data=>{
+        console.log('resumen recibido', data)
+
+        const elementoTotal = document.getElementById('total-gastos')
 
         elementoTotal.textContent = '$' + data.total.toLocaleString('es-AR')
     })

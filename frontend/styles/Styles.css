@@ -7,6 +7,7 @@ body {
     margin: 0;
     font-size: 16px;
     color: black;
+    background-color: #fdfdff;
     font-family: "Roboto Mono", monospace;
     font-optical-sizing: auto;
     font-style: normal;
@@ -51,7 +52,8 @@ section{
 }
 /* lista de vecinos */
 .estructura-vecinos{
-    background-color: aquamarine;
+    background-color: rgb(255, 255, 255, 0.2);
+    backdrop-filter: blur(1px);
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
@@ -60,7 +62,8 @@ section{
     display: flex;
     flex-direction: row;
     align-items: center;
-    justify-content: space-around;
+    justify-content: center;
+    gap: 4rem;
 }
 .lista{
     display: flex;
@@ -75,7 +78,8 @@ section{
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    background-color: aqua;
+    border: 2px , solid;
+    border-color: #00c6c6;
     padding: 16px;
     min-width: 340px;
     border-radius: 8px;
@@ -93,7 +97,8 @@ section{
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    background-color: aqua;
+    border: 2px , solid;
+    border-color: #00c6c6;
     padding: 16px;
     min-width: 350px;
     min-height: auto;
@@ -110,6 +115,8 @@ section{
     border: none;
     -webkit-box-shadow: 2px 11px 18px -9px rgba(0,0,0,0.35); 
     box-shadow: 2px 11px 18px -9px rgba(0,0,0,0.35);
+    background-color: #3163ff;
+    color: white;
 }
 /* total de recaudacion */
 .contenedor-total{

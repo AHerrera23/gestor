@@ -92,7 +92,6 @@ app.get('/vecinos/resumen/:mes', (req, res) =>{
     total: totalRecaudado
   })
 })
-
 // logica par archivos json-dirname carpeta raiz-path.join une rutas
 const rutaVecino  = path.join(__dirname, 'data' , 'vecinos.json')
 const rutaGasto = path.join (__dirname, 'data', 'gastos.json')
@@ -158,6 +157,22 @@ app.get('/gastos/:mes', (req, res) =>{
   console.log('GET/gastos/mes: - mes solicitado:' , mes)
   const gastosMes = gastos.filter(gasto=>gasto.mes===mes)
   res.json(gastosMes)
+})
+//monto total de gastos
+app.get('/gastos/resumen/:mes', (req, res) =>{
+  // genera un pedido de la url del mes
+  const mes = req.params.mes
+  let totalRecaudado = 0
+  gastos.forEach(gasto =>{
+    // cerificamos con cada vuelta que vecinos tenga datos y lo iguala a la variable
+    if(gasto.mes == mes){
+      totalRecaudado += gasto.monto
+    }
+  })
+  res.json({
+    mes:mes,
+    total: totalRecaudado
+  })
 })
 const leerGasto = () =>{
   // validacion de seguridad por si falla algo impredecible
