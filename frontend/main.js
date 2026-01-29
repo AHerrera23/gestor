@@ -261,7 +261,9 @@ const listaDeGastos =() => {
         div.classList.add('gasto')
         // se agrega los elementos al div
         div.innerHTML = `
+        <h4>Descripcion:<h4>
         <p>${gasto.descripcion}</p>
+        <h4>Monto:<h4>
         <span class="cifra">${gasto.monto.toLocaleString('es-AR')}$</span>
         `
         // se agrega el div al DOM
