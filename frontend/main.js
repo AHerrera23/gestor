@@ -262,7 +262,7 @@ const listaDeGastos =() => {
         // se agrega los elementos al div
         div.innerHTML = `
         <p>${gasto.descripcion}</p>
-        <span class="cifra">${gasto.monto.toLocaleString('es-AR')}</span>
+        <span class="cifra">${gasto.monto.toLocaleString('es-AR')}$</span>
         `
         // se agrega el div al DOM
         listaGastos.appendChild(div)
